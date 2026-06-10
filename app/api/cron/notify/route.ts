@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { Company } from "@/models/Company";
-import { sendTelegram, escapeHtml } from "@/lib/telegram";
-import { cairoToday, getNextOrderDate, daysUntil, isoKey, formatDate } from "@/lib/order-date";
+import { sendPush } from "@/lib/push";
+import {
+  cairoToday,
+  getNextOrderDate,
+  daysUntil,
+  isoKey,
+  formatDate,
+} from "@/lib/order-date";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -18,7 +24,13 @@ export async function GET(req: NextRequest) {
   const today = cairoToday();
   const companies = await Company.find();
 
-  const due: { name: string; orderDay: number; next: Date; key: string; id: unknown }[] = [];
+  const due: {
+    name: string;
+    orderDay: number;
+    next: Date;
+    key: string;
+    id: unknown;
+  }[] = [];
 
   for (const c of companies) {
     const next = getNextOrderDate(c.orderDay, today);
@@ -31,14 +43,13 @@ export async function GET(req: NextRequest) {
 
   if (due.length > 0) {
     const lines = due.map(
-      (d) => `• <b>${escapeHtml(d.name)}</b> — order day ${d.orderDay} (${formatDate(d.next)})`,
+      (d) => `• ${d.name} — order day ${d.orderDay} (${formatDate(d.next)})`,
     );
-    const text =
-      `🛎️ <b>Order reminder</b>\n` +
-      `The following ${due.length === 1 ? "order is" : "orders are"} due <b>tomorrow</b>:\n\n` +
+    const body =
+      `The following ${due.length === 1 ? "order is" : "orders are"} due tomorrow:\n` +
       lines.join("\n");
 
-    await sendTelegram(text);
+    await sendPush({ title: "🛎️ Order reminder", body, url: "/" });
 
     // Mark as notified so we don't send twice for the same date.
     await Promise.all(

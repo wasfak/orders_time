@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/table";
 import { AddCompanyDialog } from "@/components/add-company-dialog";
 import { getOrderInfo, formatDate, type OrderStatus } from "@/lib/order-date";
+import { EnableNotifications } from "./enable-notifications";
 
 interface Company {
   id: string;
@@ -35,17 +36,20 @@ const STATUS_STYLE: Record<
 > = {
   today: {
     row: "bg-red-500/10",
-    badge: "bg-red-500/15 text-red-600 dark:text-red-400 ring-1 ring-red-500/30",
+    badge:
+      "bg-red-500/15 text-red-600 dark:text-red-400 ring-1 ring-red-500/30",
     label: () => "Order today",
   },
   tomorrow: {
     row: "bg-red-500/10",
-    badge: "bg-red-500/15 text-red-600 dark:text-red-400 ring-1 ring-red-500/30",
+    badge:
+      "bg-red-500/15 text-red-600 dark:text-red-400 ring-1 ring-red-500/30",
     label: () => "Tomorrow",
   },
   soon: {
     row: "bg-amber-500/10",
-    badge: "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30",
+    badge:
+      "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30",
     label: (d) => `In ${d} days`,
   },
   upcoming: {
@@ -120,18 +124,33 @@ export function Dashboard() {
             Order Tracker
           </h1>
           <p className="text-sm text-muted-foreground">
-            Rows turn amber 3 days before, red the day before. A Telegram alert is sent 1 day before.
+            Rows turn amber 3 days before, red the day before. A Telegram alert
+            is sent 1 day before.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={() => void load()} title="Refresh">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => void load()}
+            title="Refresh"
+          >
             <RefreshCw className="h-4 w-4" />
           </Button>
-          <Button variant="outline" onClick={() => void handleTest()} disabled={testing}>
-            {testing ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Bell className="mr-1 h-4 w-4" />}
+          <Button
+            variant="outline"
+            onClick={() => void handleTest()}
+            disabled={testing}
+          >
+            {testing ? (
+              <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+            ) : (
+              <Bell className="mr-1 h-4 w-4" />
+            )}
             Test alert
           </Button>
           <AddCompanyDialog onAdded={() => void load()} />
+          <EnableNotifications />
         </div>
       </div>
 
@@ -175,8 +194,12 @@ export function Dashboard() {
                           </span>
                         )}
                       </TableCell>
-                      <TableCell className="text-center tabular-nums">{c.orderDay}</TableCell>
-                      <TableCell className="text-sm">{formatDate(c.info.next)}</TableCell>
+                      <TableCell className="text-center tabular-nums">
+                        {c.orderDay}
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {formatDate(c.info.next)}
+                      </TableCell>
                       <TableCell>
                         <span
                           className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${style.badge}`}
